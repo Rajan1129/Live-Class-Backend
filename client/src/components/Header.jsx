@@ -18,7 +18,7 @@ const Header = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <Link
-            to={isAuthenticated ? ROUTES.DASHBOARD : ROUTES.HOME}
+            to={'/'}
             className="flex items-center space-x-3"
           >
             <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center shadow-md">
@@ -39,7 +39,7 @@ const Header = () => {
                   Dashboard
                 </Link>
                 <div className='flex items-center space-x-2 px-3 py-2 bg-gray-50 rounded-lg'>
-                <div>
+                <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
                   <span className='text-white text-sm font-semibold'>
                     {user?.name?.charAt(0).toUpperCase()}
                   </span>
@@ -50,7 +50,7 @@ const Header = () => {
                 </div>
                 <button 
                 onClick={handleLogout}
-                className='px-4 py-2 text-sm font-medium text-white bg-red-500 rounded-lg hover:bg-red-600 focus: outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors shadow-sm'
+                className='px-4 py-2 text-sm font-medium text-white bg-red-500 rounded-lg hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors shadow-sm'
                 >
                   Logout
                 </button>
@@ -67,7 +67,7 @@ const Header = () => {
 
               <Link 
                 to={ROUTES.REGISTER}
-                className='px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus: outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors shadow-sm'
+                className='px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors shadow-sm'
                 >
                   Sign Up
                 </Link>

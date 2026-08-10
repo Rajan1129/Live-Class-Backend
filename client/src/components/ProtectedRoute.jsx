@@ -1,9 +1,11 @@
+import React from 'react';
 import { useAuth } from "../hooks/useAuth";
 import { FaSpinner } from "react-icons/fa";
 import {Navigate} from 'react-router-dom';
+import { ROUTES } from '../utils/constants';
 
 function ProtectedRoute({ children }) {
-  const { isAutenticated } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
 
   if (loading) {
     return (
@@ -16,8 +18,8 @@ function ProtectedRoute({ children }) {
       </div>
     );
   }
-  if(!isAutenticated){
-    return <Navigate to={ROUTES.HOME} replace />
+  if(!isAuthenticated){
+    return <Navigate to={ROUTES.LOGIN} replace />
   }
   return children;
 }
