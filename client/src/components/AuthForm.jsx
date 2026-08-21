@@ -12,7 +12,7 @@ import {
 
 import { Link } from "react-router-dom";
 
-import { APP_CONFIG, ROUTES } from "../../utils/constants";
+import { APP_CONFIG, ROUTES } from "../utils/constants";
 
 const AuthForm = ({
   mode,
@@ -96,9 +96,9 @@ const AuthForm = ({
               <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg flex items-start">
                 <FaExclamationCircle className="w-5 h-5 mr-2 mt-0.5 flex-shrink-0" />
 
-                <p className="text-sm">
+                <span className="text-sm">
                   {localError || error}
-                </p>
+                </span>
               </div>
             )}
 

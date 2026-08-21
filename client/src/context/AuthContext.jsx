@@ -25,7 +25,6 @@ export const AuthProvider = ({ children }) => {
       } catch (error) {
         localStorage.removeItem("token");
         setUser(null);
-        console.error(error);
       } finally {
         setLoading(false);
       }

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { APP_CONFIG, ROUTES } from '../utils/constants'
 import { useAuth } from '../context/AuthContext';
-import AuthForm from '../components/Home/AuthForm';
+import AuthForm from '../components/AuthForm';
 
 const Auth = () => {
   const location = useLocation();

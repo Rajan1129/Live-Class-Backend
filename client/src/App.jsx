@@ -3,6 +3,7 @@ import "./App.css";
 import { Routes, Route } from "react-router-dom";
 
 import { AuthProvider } from "./context/AuthContext";
+import { SessionProvider } from "./context/sessionContext";
 import { ROUTES } from "./utils/constants";
 
 import Header from "./components/Header";
@@ -14,6 +15,8 @@ import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import HostSession from "./pages/HostSession";
 import JoinSession from "./pages/JoinSession";
+
+
 
 function Layout({
   children,
@@ -36,6 +39,9 @@ function Layout({
 const App = () => {
   return (
     <AuthProvider>
+      <SessionProvider>
+
+     
       <Routes>
         {/* Home */}
         <Route
@@ -127,6 +133,7 @@ const App = () => {
           }
         />
       </Routes>
+       </SessionProvider>
     </AuthProvider>
   );
 };
