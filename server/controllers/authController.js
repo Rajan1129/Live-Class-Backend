@@ -20,7 +20,7 @@ export const register = async (req, res, next) => {
     });
 
     //generate token
-    const token = generateToken(user._id);
+    const token = generateToken(user._id.toString());
 
     res.status(201).json({
       success: true,
@@ -53,7 +53,7 @@ export const login = async (req, res, next) => {
 
     //check if password match
 
-    const isPasswordMAtch = await user.matchPassword(password);
+    const isPasswordMatch = await user.matchPassword(password);
     if (!isPasswordMatch) {
       return res.status(401).json({
         success: false,
@@ -62,9 +62,9 @@ export const login = async (req, res, next) => {
     }
 
     //generate token
-    const token = generateToken(user._id);
+    const token = generateToken(user._id.toString());
 
-    res.status(201).json({
+    res.status(200).json({
       success: true,
       data: {
         user: {
@@ -82,18 +82,20 @@ export const login = async (req, res, next) => {
 };
 
 
-export const getMe = async(req, res, next)=>{
-    try{
-        const userID = req.user.userID;
-        const user = await User.findById(userID);
-        if(!user){
-            return res.status(404).json({
-        success: false,
-        error: "User not found",
-      });
-        }
+export const getMe = async (req, res, next) => {
+  try {
+    const userId = req.user.userId;
 
-        res.status(201).json({
+    const user = await User.findById(userId);
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        error: "User not found or session invalid",
+      });
+    }
+
+    res.status(200).json({
       success: true,
       data: {
         user: {
@@ -102,10 +104,9 @@ export const getMe = async(req, res, next)=>{
           email: user.email,
         },
       },
-      message: "User get sucessfully",
+      message: "User fetched successfully",
     });
-    }
-    catch(error){
-        next(error);
-    }
-}
+  } catch (error) {
+    next(error);
+  }
+};

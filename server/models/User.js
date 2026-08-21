@@ -41,7 +41,7 @@ userSchema.pre('save', async function(){
     this.password = await bcryptjs.hash(this.password, salt)
 })
 
-userSchema.method.matchPassword = async function(enterdPassword){
+userSchema.methods.matchPassword = async function(enteredPassword){
     return await bcryptjs.compare(enteredPassword, this.password);
 }
 

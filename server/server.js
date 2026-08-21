@@ -1,10 +1,12 @@
-import express from "express";
 import dotenv from "dotenv";
+dotenv.config();
+
+import express from "express";
 import cors from "cors";
 import connectDb from "./config/database.js";
 import errorHandler from "./middleware/errorHandler.js";
 import authRoute from './routes/authRoute.js'
-dotenv.config();
+import sessionRoute from './routes/sessionRoute.js'
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -30,6 +32,7 @@ app.get("/api/health", (req, res) => {
 
 //API routes
 app.use('/api/auth', authRoute)
+app.use('/api/session', sessionRoute)
 app.use(errorHandler)
 
 app.listen(PORT, () => {
