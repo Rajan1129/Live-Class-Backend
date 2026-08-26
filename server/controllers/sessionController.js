@@ -1,6 +1,21 @@
 import Session from "../models/Session.js";
 import User from "../models/User.js";
 
+// Helper function to deduplicate participants by unique userId
+const getUniqueParticipants = (participantsList) => {
+  if (!Array.isArray(participantsList)) return [];
+  const seen = new Set();
+  const result = [];
+  for (const p of participantsList) {
+    const id = (p?.userId || p?._id || p?.id)?.toString();
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      result.push(p);
+    }
+  }
+  return result;
+};
+
 export const listSession = async (req, res, next) => {
   try {
     const userId = req.user.userId;
@@ -17,16 +32,19 @@ export const listSession = async (req, res, next) => {
       ],
     }).sort({ createdAt: -1 });
 
-    const result = sessions.map((s) => ({
-      id: s._id,
-      roomId: s.roomId,
-      hostName: s.hostName,
-      status: s.status,
-      participantCount: Array.isArray(s.participants) ? s.participants.length : 0,
-      startedAt: s.startedAt,
-      endedAt: s.endedAt,
-      isHost: s.host.toString() === userId.toString(),
-    }));
+    const result = sessions.map((s) => {
+      const uniqueParticipants = getUniqueParticipants(s.participants);
+      return {
+        id: s._id,
+        roomId: s.roomId,
+        hostName: s.hostName,
+        status: s.status,
+        participantCount: uniqueParticipants.length,
+        startedAt: s.startedAt,
+        endedAt: s.endedAt,
+        isHost: s.host.toString() === userId.toString(),
+      };
+    });
 
     res.json({
       success: true,
@@ -129,14 +147,20 @@ export const joinSession = async (req, res, next) => {
       });
     }
 
-    // check if user already joined session
-    const alreadyJoined =
-      Array.isArray(session.participants) &&
-      session.participants.some(
-        (p) => p.userId.toString() === userId.toString()
-      );
+    // Clean up any duplicates in existing DB array
+    let uniqueParticipants = getUniqueParticipants(session.participants);
+
+    // Check if user already joined session
+    const alreadyJoined = uniqueParticipants.some(
+      (p) => (p.userId || p._id || p.id)?.toString() === userId.toString()
+    );
 
     if (alreadyJoined) {
+      if (uniqueParticipants.length !== session.participants.length) {
+        session.participants = uniqueParticipants;
+        await session.save();
+      }
+
       return res.json({
         success: true,
         data: {
@@ -145,9 +169,9 @@ export const joinSession = async (req, res, next) => {
             roomId: session.roomId,
             hostName: session.hostName,
             status: session.status,
-            participantCount: session.participants.length,
+            participantCount: uniqueParticipants.length,
             isHost: session.host.toString() === userId.toString(),
-            participants: session.participants,
+            participants: uniqueParticipants,
           },
         },
       });
@@ -161,12 +185,14 @@ export const joinSession = async (req, res, next) => {
       });
     }
 
-    session.participants.push({
+    uniqueParticipants.push({
       userId: userId,
       username: user.name,
     });
 
+    session.participants = uniqueParticipants;
     await session.save();
+
     res.json({
       success: true,
       data: {
@@ -175,9 +201,9 @@ export const joinSession = async (req, res, next) => {
           roomId: session.roomId,
           hostName: session.hostName,
           status: session.status,
-          participantCount: session.participants.length,
+          participantCount: uniqueParticipants.length,
           isHost: session.host.toString() === userId.toString(),
-          participants: session.participants,
+          participants: uniqueParticipants,
         },
       },
     });
@@ -199,11 +225,15 @@ export const getSession = async (req, res, next) => {
       });
     }
 
-    const isParticipant =
-      Array.isArray(session.participants) &&
-      session.participants.some(
-        (p) => p.userId.toString() === userId.toString()
-      );
+    const uniqueParticipants = getUniqueParticipants(session.participants);
+    if (uniqueParticipants.length !== session.participants.length) {
+      session.participants = uniqueParticipants;
+      await session.save();
+    }
+
+    const isParticipant = uniqueParticipants.some(
+      (p) => (p.userId || p._id || p.id)?.toString() === userId.toString()
+    );
 
     res.json({
       success: true,
@@ -213,10 +243,10 @@ export const getSession = async (req, res, next) => {
           roomId: session.roomId,
           hostName: session.hostName,
           status: session.status,
-          participantCount: session.participants ? session.participants.length : 0,
+          participantCount: uniqueParticipants.length,
           isHost: session.host.toString() === userId.toString(),
           isParticipant,
-          participants: session.participants,
+          participants: uniqueParticipants,
         },
       },
     });
@@ -231,7 +261,7 @@ export const endSession = async (req, res, next) => {
     const userId = req.user.userId;
 
     let session;
-    if (sessionId) {
+    if (sessionId && sessionId !== 'undefined') {
       const isObjectId = /^[0-9a-fA-F]{24}$/.test(sessionId);
       session = await Session.findOne({
         $or: [
@@ -239,6 +269,13 @@ export const endSession = async (req, res, next) => {
           { roomId: sessionId },
         ],
       });
+    }
+
+    if (!session) {
+      session = await Session.findOne({
+        host: userId,
+        status: "active",
+      }).sort({ createdAt: -1 });
     }
 
     if (!session) {
@@ -306,7 +343,7 @@ export const leaveSession = async (req, res, next) => {
 
     if (Array.isArray(session.participants)) {
       session.participants = session.participants.filter(
-        (p) => p.userId.toString() !== userId.toString()
+        (p) => (p.userId || p._id || p.id)?.toString() !== userId.toString()
       );
       await session.save();
     }

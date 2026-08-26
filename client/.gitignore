@@ -4,3 +4,11 @@ dist/
 .env.local
 .env.*.local
 .DS_Store
+
+/build
+
+/coverage
+
+.pnp.js
+
+client/node_modules

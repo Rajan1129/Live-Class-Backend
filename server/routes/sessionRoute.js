@@ -55,7 +55,7 @@ router.get('/:roomId', getSession)
 
 
 //POST /api/session/end
-router.post('/end', endSession)
+router.post('/end{/:sessionId}', endSession)
 
 
 // POST /api/session/leave
